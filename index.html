@@ -184,7 +184,26 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Backspace")press("⌫");
  else{const d=clean(e.key);if(d.length===1)press(d)}});
 let ac,on=true,timer;
+const SONG_BASE="m";
+const SONG_EXTS=["mp3","m4a","aac","wav","ogg",""];
 function startAudio(){
+ const a=new Audio();a.loop=true;a.preload="auto";
+ const pp=$("pp");let i=0,playing=true,failed=false;
+ a.volume=$("vol").value/100;
+ $("player").style.display="flex";
+ function tryNext(){
+  if(i>=SONG_EXTS.length){failed=true;synthAudio();return}
+  const e=SONG_EXTS[i++];
+  a.src=e?`${SONG_BASE}.${e}`:SONG_BASE;
+  a.load();a.play().catch(()=>{});
+ }
+ a.onerror=tryNext;
+ pp.onclick=()=>{if(failed)return;if(playing){a.pause();pp.textContent="▶"}else{a.play();pp.textContent="❚❚"}playing=!playing};
+ $("rs").onclick=()=>{if(failed)return;a.currentTime=0;if(!playing){a.play();pp.textContent="❚❚";playing=true}};
+ $("vol").oninput=e=>{a.volume=e.target.value/100};
+ tryNext();
+}
+function synthAudio(){
  try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return}
  const master=ac.createGain();master.gain.value=.5;
  const dl=ac.createDelay();dl.delayTime.value=.42;const fb=ac.createGain();fb.gain.value=.4;
